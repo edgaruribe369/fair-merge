@@ -17,7 +17,19 @@ python fair_merge.py BASE ADAPTER OUT
 
 `BASE` and `ADAPTER` are folders in Hugging Face format, `OUT` is a new folder. `--dtype fp16` writes fp16 instead of bf16. `--full` takes a whole fine-tuned model saved in 32 bits instead of a LoRA. It runs on the processor, one matrix at a time.
 
-Then check it on your own model, against the true fine-tune in 32 bits:
+### Or keep your own merge tool
+
+```
+python fair_merge.py BASE ADAPTER OUT --as-adapter
+```
+
+This writes no model, only a **louder copy** of the adapter: an ordinary LoRA file of the same size and rank, in which every input column is already turned up by its own factor. Any tool that merges LoRAs the ordinary way then produces the fair merge without knowing about it. We checked this with PEFT 0.20.0 on the practice model: `merge_and_unload()` gave the same bf16 file as this program, except for 35 numbers in a million. (With `safe_merge=True` it's 1,353 in a million, because PEFT then rounds the change itself first.)
+
+The louder copy is made for one original and one format, and only for merging. Used without merging, it's too loud.
+
+### Check it
+
+Compare on your own model, against the true fine-tune in 32 bits:
 
 ```
 pip install transformers huggingface_hub
@@ -45,7 +57,7 @@ def fair_merge(g, L, dtype):              # g: original weights, L: wanted chang
 
 Practice model (Qwen3-0.6B with a small reward-trained LoRA, 96 texts): the usual bf16 merge shows 38% of the training, the fair merge 100.5%. Its distance from the true fine-tune is 11 times smaller than with the usual merge.
 
-**The exam is still running: 9 of 18 models are done.** The marks were fixed before the first one was opened ([exam/MARKS.md](exam/MARKS.md)). This table grows, and misses will stay in it.
+**The exam is still running: 13 of 18 models are done.** The marks were fixed before the first one was opened ([exam/MARKS.md](exam/MARKS.md)). This table grows, and misses will stay in it.
 
 How to read it: the numbers in the middle are distances from the true fine-tune (KL divergence of the predictions, everything computed in 32 bits). 100 would be the untrained original, 0 the true fine-tune. Coin flips are the mean of three tries. This says nothing about how good the adapters are, only how well a merge keeps them.
 
@@ -62,8 +74,17 @@ How to read it: the numbers in the middle are distances from the true fine-tune 
 | mariklolik228 | 0.188 | 2.6 | 0.45 | **0.27** | 0.01 | 0.01 | 85% | 101% |
 | Santhosh-14146 | 0.209 | 7.5 | 24 | **11** | 0.36 | 0.34 | 85% | 97% |
 | ArmedHipster | 0.219 | 7.6 | 0.59 | **0.41** | 0.00 | 0.01 | 75% | 101% |
+| khadija123it | 0.208 | 3.6 | 2.6 | **0.71** | 0.03 | 0.03 | 83% | 98% |
+| mario-rc | 0.322 | 1.5 | 1.6 | **0.77** | 0.02 | 0.02 | 92% | 100% |
+| tenediosI | 0.445 | 0.91 | 1.7 | **0.76** | 0.02 | 0.02 | 96% | 100% |
 
-(Hooshaai's training is so gentle that the original and the fine-tune are almost the same model. Those numbers are close to the limit of what we can measure.) On 1 of the 9 (Santhosh-14146) the ordinary bf16 merge ended closer to the true fine-tune than the fair one: more of the training shows with the fair merge, but its extra noise costs more than that is worth.
+*Stronger training:*
+
+| adapter | size in steps | bf16 usual | bf16 coin flips | **bf16 fair** | fp16 usual | fp16 fair | training that shows, usual | training that shows, fair |
+|---|---|---|---|---|---|---|---|---|
+| makireddyvighnesh | 0.681 | 0.07 | 0.11 | **0.05** | 0.00 | 0.00 | 99% | 100% |
+
+(Hooshaai's training is so gentle that the original and the fine-tune are almost the same model. Those numbers are close to the limit of what we can measure.) On 1 of the 13 (Santhosh-14146) the ordinary bf16 merge ended closer to the true fine-tune than the fair one: more of the training shows with the fair merge, but its extra noise costs more than that is worth.
 
 ### Why one factor per column?
 
@@ -76,27 +97,28 @@ People have turned LoRAs up by hand for years, with one factor for the whole mod
 
 The reason: big inputs tend to meet small weights, and small weights have the finest steps. So a common factor puts too much of the change exactly where the model feels it most. Measured on real inputs of the first model, the middle matrix feels 189% of the change with one factor per matrix, and 99.7% with one per column. An exam with twelve more models is set up ([exam/COLUMN_MARKS.md](exam/COLUMN_MARKS.md)).
 
-## Do I need it?
+## Do I need it? One number tells you
 
-Simulated with normal weights and normal changes. The noise is measured in units of the training itself, so 1 means as much noise as training.
+Let **s** be the share of the change that an ordinary merge keeps. `fair_merge.py` prints it. For small changes in any floating-point format, everything else follows from it:
 
-| typical change, in steps of bf16 | the usual merge lets arrive | noise with coin flips | noise with the fair merge |
-|---|---|---|---|
-| 0.003 | 1% | 206 | 12 |
-| 0.01 | 3% | 61 | 6.3 |
-| 0.03 | 10% | 20 | 3.3 |
-| 0.1 | 32% | 5.3 | 1.4 |
-| 0.3 | 75% | 1.3 | 0.50 |
-| 1 | 99% | 0.16 | 0.08 |
+| | formula | keeps 50% | 25% | 10% | 1% |
+|---|---|---|---|---|---|
+| how far to turn up | 1/√s | 1.4× | 2× | 3.2× | 10× |
+| noise of the fair merge | (4/3)/√s − 1 | 0.9 | 1.7 | 3.2 | 12 |
+| noise with coin flips | 2.08/s − 1 | 3.2 | 7.3 | 20 | 207 |
 
-Rule of thumb: if your changes are bigger than a whole step, an ordinary merge is fine. `fair_merge.py` prints how much arrived and how much noise came along. You can compare with `--rule nearest`.
+The noise is measured in units of the training itself, so 1 means as much noise as training. There's no fitted number in these formulas ([derivation](docs/PROOF.md)). On 2,382 matrices of public adapters in bf16 and fp16 that keep 3% to 80%, what the fair merge stored was within 15% of the formula in 98% of them.
+
+And no other merge can do better: whoever lets the whole change arrive in every column, without knowing the inputs, gets at least the noise in the second line. If that's too much, take a finer format or keep the adapter separate.
+
+Rule of thumb: if your changes are bigger than a whole step, an ordinary merge is fine. You can compare with `--rule nearest`.
 
 ## What it can't do
 
-- **fp16 is a strong, simple rival.** Its steps are eight times finer than those of bf16, in a file of the same size. So far, an ordinary fp16 merge comes closer than a fair bf16 merge on 9 of 9 exam models, and a fair fp16 merge beats the ordinary one on 6 of 9. So use `--dtype fp16` if your model runs well in fp16. The fair merge is for when the file has to be bf16, or when you want the most out of fp16. And never convert an fp16 file to bf16 afterward, because that would round the small changes away after all.
+- **fp16 is a strong, simple rival.** Its steps are eight times finer than those of bf16, in a file of the same size. So far, an ordinary fp16 merge comes closer than a fair bf16 merge on 13 of 13 exam models, and a fair fp16 merge beats the ordinary one on 6 of 13. So use `--dtype fp16` if your model runs well in fp16. The fair merge is for when the file has to be bf16, or when you want the most out of fp16. And never convert an fp16 file to bf16 afterward, because that would round the small changes away after all.
 - **One merge, not thousands.** If you merge into the same file again and again, use random rounding or keep 32-bit weights.
 - **Quiet outputs get less.** The rule is right for every input column, not for every output row. In one real matrix (uygarkurt, a feed-forward matrix in the middle of the model), the fifth of the rows with the smallest changes got 68% of its share and the loudest fifth 120%. A version with factors for rows *and* columns gave every fifth 100%, with 7% more noise. But on both practice models it ended farther from the true fine-tune than the simple rule, so we left it out ([docs/PROOF.md](docs/PROOF.md) has the math).
-- **Later shrinking.** Changes that sit in tiny weights can vanish when somebody makes a 4-bit file out of the merged model ([Yuan and Yuan, 2026](https://arxiv.org/abs/2611.38614)). We measure this in the exam and will report it here.
+- **Later shrinking.** Changes that sit in tiny weights can vanish when somebody makes a 4-bit file out of the merged model ([Yuan and Yuan, 2026](https://arxiv.org/abs/2611.38614)). With an ordinary kind of 4-bit file (one scale per 64 numbers, scales of the original) this didn't happen in our exam: of the change, the ordinary merge had 7% to 95% left, coin flips 97% to 97%, the fair merge 98% to 105% (lowest and highest of 12 models, without Hooshaai). Other 4-bit formats may behave differently.
 - Plain LoRA only for now (no DoRA, no extra trained layers). Tested on small models so far (0.5 to 1.5 billion weights).
 
 ## What was known before
@@ -116,7 +138,7 @@ What we haven't found anywhere is one computed factor per column. If you know an
 |---|---|
 | `fair_merge.py` | the tool |
 | `compare.py` | how close does each way of merging come on your model? |
-| `docs/PROOF.md` | the two theorems |
+| `docs/PROOF.md` | the theorems and the law of the one number |
 | `tests/test_fair_merge.py` | tests without a download, one of them tries out all choices for small columns |
 | `exam/` | the marks we set beforehand, the 18 adapters, the program (a copy for reading, it needs other files of our lab), the results |
 

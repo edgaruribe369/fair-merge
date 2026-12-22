@@ -59,7 +59,27 @@ $$\sum_{ij}\big(d_{ij}-(a_i+b_j)L_{ij}\big)^2=\sum_{ij}d_{ij}^2-2\sum_ia_iR_i-2\
 
 and for fixed shares only the first term can change. $\square$
 
-The numbers are found by taking turns: halving for the columns, then for the rows, and again. We tried six turns on four real matrices. In two with ordinary gentle changes, every fifth of the rows and of the columns came to 100%, for 7% more noise. In two with extremely small changes the fifths came to 80% to 115%, because so few weights can move at all, for 12% and 45% more noise. Whether models like this better than the simple rule is being tested.
+The numbers are found by taking turns: halving for the columns, then for the rows, and again. We tried six turns on four real matrices. In two with ordinary gentle changes, every fifth of the rows and of the columns came to 100%, for 7% more noise. In two with extremely small changes the fifths came to 80% to 115%, because so few weights can move at all, for 12% and 45% more noise. But both practice models ended farther from the true fine-tune than with the simple rule. So the tool doesn't use it.
+
+## How loud exactly?
+
+Full arrival isn't always worth its noise. Suppose a missing share does $\kappa\ge1$ times as much harm as the same energy of scattered noise. With the arrival $a=S/\sum L_i^2$ and the noise $n=N/\sum L_i^2$, the harm is $H=n+(\kappa-1)(1-a)^2$.
+
+> The least harm of **all** columns on the grid belongs to $x(k)$ with $k=1+(\kappa-1)(1-a(k))$ (up to a jump of a single number).
+
+*Proof.* From the proof of theorem 1: $n-n^\*\ge2(k-1)(a-a^\*)$ for every column, where the star marks $x(k)$. A parabola lies above its tangent: $(1-a)^2\ge(1-a^\*)^2-2(1-a^\*)(a-a^\*)$. Multiply the second line by $\kappa-1$, use $(\kappa-1)(1-a^\*)=k-1$, and add: $H\ge H^\*$. The left side of the equation for $k$ grows, the right side falls, so there's exactly one crossing. $\square$
+
+$\kappa=1$ gives the ordinary merge, very large $\kappa$ gives full arrival. In our exam $\kappa$ was between 23 and 550 for all models but one, where it was 9. That's the one on which the ordinary merge was better.
+
+## One number tells you everything
+
+Let $s$ be the share that the ordinary merge ($k=1$) keeps. For small changes on a floating-point grid,
+
+$$k=\frac1{\sqrt s},\qquad n_{\text{fair}}=\frac4{3\sqrt s}-1,\qquad n_{\text{coins}}=\frac1{(\ln2)^2s}-1 .$$
+
+*Why.* Next to zero, weights with half the step are half as frequent. Twice the volume moves twice as many weights, each twice as far. That makes four times the arrival, so $a(k)=k^2s$, and $a=1$ gives $k=1/\sqrt s$. From theorem 1, more arrival costs $dn=2(k-1)\,da$, so the stored energy $e=n+2a-1$ grows by $de=2k\,da$. With $a=k^2s$ this adds up to $e=\frac43k^3s$, and at $k=1/\sqrt s$ to $\frac43/\sqrt s$. The constant for coin flips belongs to normal weights and changes; real ones are a little worse. The full derivation, with its assumptions, will be in the paper. $\square$
+
+The number of bits, the size of the weights and the size of the change aren't in the formula. They only matter through $s$.
 
 ## Where the argument comes from
 

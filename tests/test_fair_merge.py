@@ -39,4 +39,20 @@ def test_same_grid():
         lo, hi = around(y, p, low); x = y.to(dtype).float(); assert bool(((x == lo) | (x == hi)).all()) and bool((lo <= y).all()) and bool((y <= hi).all()); a, b = around(x, p, low); assert bool((a == x).all()) and bool((b == x).all())
     print("grid: 200,000 numbers in bf16 and fp16 agree with torch")
 
-if __name__ == "__main__": test_same_grid(); test_everything_arrives(); test_best_of_all()
+def test_louder_copy():
+    """The louder copy of an adapter, merged the ordinary way, gives the fair merge."""
+    import json, shutil, subprocess, tempfile; from safetensors.torch import load_file, save_file
+    here = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "fair_merge.py"); t = tempfile.mkdtemp(); torch.manual_seed(2)
+    try:
+        for d in ("base", "lora"): os.makedirs(f"{t}/{d}")
+        g = (torch.randn(1500, 200) * 0.03).to(torch.bfloat16); A, B = torch.randn(4, 200) * 0.01, torch.randn(1500, 4) * 0.001; json.dump({}, open(f"{t}/base/config.json", "w"))
+        save_file({"layer.weight": g}, f"{t}/base/model.safetensors"); json.dump({"r": 4, "lora_alpha": 8}, open(f"{t}/lora/adapter_config.json", "w"))
+        save_file({"base_model.model.layer.lora_A.weight": A, "base_model.model.layer.lora_B.weight": B}, f"{t}/lora/adapter_model.safetensors")
+        for extra in ([], ["--as-adapter"]): out = subprocess.run([sys.executable, here, f"{t}/base", f"{t}/lora", f"{t}/out{len(extra)}", *extra], capture_output=True, text=True); assert out.returncode == 0, out.stderr
+        x = load_file(f"{t}/out0/model.safetensors")["layer.weight"]; C = load_file(f"{t}/out1/adapter_model.safetensors")
+        y = (g.float() + C["base_model.model.layer.lora_B.weight"] @ C["base_model.model.layer.lora_A.weight"] * 2).to(torch.bfloat16)
+        plain = (g.float() + B @ A * 2).to(torch.bfloat16); assert (x != y).float().mean() < 1e-3 and (plain != y).float().mean() > 0.05
+        print(f"louder copy: an ordinary merge of it differs from the fair merge in {(x != y).sum()} of {x.numel():,} numbers"); print("  " + out.stdout.strip().replace("\n", "\n  "))
+    finally: shutil.rmtree(t)
+
+if __name__ == "__main__": test_louder_copy();  test_same_grid(); test_everything_arrives(); test_best_of_all()
