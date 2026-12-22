@@ -1,0 +1,8 @@
+cff-version: 1.2.0
+message: "If you use this, please cite it as below."
+title: "fair-merge: merging a LoRA into a 16-bit model without losing the training"
+authors:
+  - family-names: Uribe
+    given-names: Edgar
+url: "https://github.com/edgaruribe369/fair-merge"
+date-released: 2026-12-22

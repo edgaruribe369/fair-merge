@@ -1,0 +1,108 @@
+# fair-merge
+
+**Merge a LoRA into a 16-bit model without losing the training.** No data, no settings, same file size.
+
+Gentle training (reward training, preference training, small learning rates) changes most weights by less than half a step of the bf16 format. An ordinary merge rounds each of these changes back to zero. We counted this in 60 public adapters made with reward or preference training: in an ordinary bf16 merge, 33 of them lose more than a tenth of their change, and 10 lose more than four fifths of it.
+
+Rounding by coin flip saves the change on average, but it shakes every weight. This tool does something else. **It turns the change up a little before rounding, with one factor per input column, just far enough that 100% of it arrives.** Among all ways to store the column on the 16-bit grid that let this much arrive, it's the one with the least noise. The [proof](docs/PROOF.md) is short and holds for any number format.
+
+## Use it
+
+```
+pip install torch safetensors
+python fair_merge.py BASE ADAPTER OUT
+```
+
+`BASE` and `ADAPTER` are folders in Hugging Face format, `OUT` is a new folder. `--dtype fp16` writes fp16 instead of bf16. `--full` takes a whole fine-tuned model saved in 32 bits instead of a LoRA. It runs on the processor, one matrix at a time.
+
+Then check it on your own model, against the true fine-tune in 32 bits:
+
+```
+pip install transformers huggingface_hub
+python compare.py BASE ADAPTER
+```
+
+## The whole idea in a dozen lines
+
+```python
+def fair_merge(g, L, dtype):              # g: original weights, L: wanted change
+    want = (L * L).sum(0)                 # what has to arrive, per column
+    save = lambda k: (g + k * L).to(dtype).float()
+    got  = lambda k: ((save(k) - g) * L).sum(0)
+    lo, hi = torch.full_like(want, .25), torch.ones_like(want)
+    while (got(hi) < want).any():         # turn up until it's enough
+        hi = torch.where(got(hi) < want, 2 * hi, hi)
+    for _ in range(20):                   # then halve the gap
+        k = (lo + hi) / 2;  low = got(k) < want
+        lo, hi = torch.where(low, k, lo), torch.where(low, hi, k)
+    near = want - got(lo) < got(hi) - want    # take the end that is closer to 100%
+    return torch.where(near, save(lo), save(hi)).to(dtype)
+```
+
+## Results
+
+Practice model (Qwen3-0.6B with a small reward-trained LoRA, 96 texts): the usual bf16 merge shows 38% of the training, the fair merge 100.5%. Its distance from the true fine-tune is 11 times smaller than with the usual merge.
+
+**The exam is still running: 4 of 18 models are done.** The marks were fixed before the first one was opened ([exam/MARKS.md](exam/MARKS.md)). This table grows, and misses will stay in it.
+
+How to read it: the numbers in the middle are distances from the true fine-tune (KL divergence of the predictions, everything computed in 32 bits). 100 would be the untrained original, 0 the true fine-tune. Coin flips are the mean of three tries. This says nothing about how good the adapters are, only how well a merge keeps them.
+
+*Gentle training:*
+
+| adapter | size in steps | bf16 usual | bf16 coin flips | **bf16 fair** | fp16 usual | fp16 fair | training that shows, usual | training that shows, fair |
+|---|---|---|---|---|---|---|---|---|
+| Hooshaai | 0.000 | 91 | 1449 | **44** | 31 | 0.00 | 7% | 78% |
+| kaiser0004 | 0.030 | 34 | 24 | **6.7** | 2.1 | 0.87 | 44% | 102% |
+| bimal2004 | 0.039 | 19 | 16 | **4.6** | 0.85 | 0.40 | 62% | 103% |
+| uygarkurt | 0.099 | 21 | 3.9 | **1.2** | 0.11 | 0.07 | 57% | 104% |
+
+(Hooshaai's training is so gentle that the original and the fine-tune are almost the same model. Those numbers are close to the limit of what we can measure.)
+
+## Do I need it?
+
+Simulated with normal weights and normal changes. The noise is measured in units of the training itself, so 1 means as much noise as training.
+
+| typical change, in steps of bf16 | the usual merge lets arrive | noise with coin flips | noise with the fair merge |
+|---|---|---|---|
+| 0.003 | 1% | 206 | 12 |
+| 0.01 | 3% | 61 | 6.3 |
+| 0.03 | 10% | 20 | 3.3 |
+| 0.1 | 32% | 5.3 | 1.4 |
+| 0.3 | 75% | 1.3 | 0.50 |
+| 1 | 99% | 0.16 | 0.08 |
+
+Rule of thumb: if your changes are bigger than a whole step, an ordinary merge is fine. `fair_merge.py` prints how much arrived and how much noise came along. You can compare with `--rule nearest`.
+
+## What it can't do
+
+- **fp16 is a strong, simple rival.** Its steps are eight times finer than those of bf16, in a file of the same size. So far, an ordinary fp16 merge comes closer than a fair bf16 merge on 4 of 4 exam models, and a fair fp16 merge beats the ordinary one on 4 of 4. So use `--dtype fp16` if your model runs well in fp16. The fair merge is for when the file has to be bf16, or when you want the most out of fp16. And never convert an fp16 file to bf16 afterward, because that would round the small changes away after all.
+- **One merge, not thousands.** If you merge into the same file again and again, use random rounding or keep 32-bit weights.
+- **Later shrinking.** Changes that sit in tiny weights can vanish when somebody makes a 4-bit file out of the merged model ([Yuan and Yuan, 2026](https://arxiv.org/abs/2611.38614)). We measure this in the exam and will report it here.
+- Plain LoRA only for now (no DoRA, no extra trained layers). Tested on small models so far (0.5 to 1.5 billion weights).
+
+## What was known before
+
+- That bf16 swallows gentle training, and that rounding by coin flip brings it back on average: [Gao and Gao, 2026](https://arxiv.org/abs/2610.41073), and [Unsloth](https://github.com/unslothai/unsloth-zoo/pull/2578), which rounds this way when merging.
+- That coin flips have the least noise among all rules that are right on average for *every single number*: [White and Singal, 2026](https://arxiv.org/abs/2606.00289). Ours is right for every column instead. That's why it can be quieter.
+- A related puzzle for equal steps, with a fixed number of moves per output row, during training: DUET, [Kim and Yun, 2026](https://arxiv.org/abs/2612.18371).
+- That strong inputs tend to meet small weights: SINQ, [Müller et al., 2025](https://arxiv.org/abs/2509.22944). [Salmani et al., 2026](https://arxiv.org/abs/2610.13767) report the opposite for one model.
+
+So far we've found nobody who uses one factor per column and then ordinary rounding for a merge. If you know an earlier source, please open an issue, and we'll name it here.
+
+## Files
+
+| | |
+|---|---|
+| `fair_merge.py` | the tool |
+| `compare.py` | how close does each way of merging come on your model? |
+| `docs/PROOF.md` | the two theorems |
+| `tests/test_fair_merge.py` | tests without a download, one of them tries out all choices for small columns |
+| `exam/` | the marks we set beforehand, the 18 adapters, the program (a copy for reading, it needs other files of our lab), the results |
+
+In the exam's program and results, the rule is called `loud`. What is called `fair` there is an older, noisier version.
+
+## Who made this
+
+Edgar Uribe, independent researcher. A paper is in the works. **Nobody outside has reviewed this yet**, so please try to break it, and open an issue when you do.
+
+License: not decided yet. Until then, please ask before you reuse the code.
