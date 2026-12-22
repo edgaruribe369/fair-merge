@@ -69,17 +69,21 @@ Full arrival isn't always worth its noise. Suppose a missing share does $\kappa\
 
 *Proof.* From the proof of theorem 1: $n-n^\*\ge2(k-1)(a-a^\*)$ for every column, where the star marks $x(k)$. A parabola lies above its tangent: $(1-a)^2\ge(1-a^\*)^2-2(1-a^\*)(a-a^\*)$. Multiply the second line by $\kappa-1$, use $(\kappa-1)(1-a^\*)=k-1$, and add: $H\ge H^\*$. The left side of the equation for $k$ grows, the right side falls, so there's exactly one crossing. $\square$
 
-$\kappa=1$ gives the ordinary merge, very large $\kappa$ gives full arrival. In our exam $\kappa$ was between 23 and 550 for all models but one, where it was 9. That's the one on which the ordinary merge was better.
+$\kappa=1$ gives the ordinary merge, very large $\kappa$ gives full arrival. In our exam with 18 small models $\kappa$ was between 22 and 553 for all models but one, where it was 9. That's the one on which the ordinary merge was clearly better. (Mathematically, $H$ is a loss known from vector search, [Guo et al., 2019](https://arxiv.org/abs/1908.10396), and the equation for $k$ is the multiplier estimate of the quadratic penalty method.)
 
 ## One number tells you everything
 
-Let $s$ be the share that the ordinary merge ($k=1$) keeps. For small changes on a floating-point grid,
+Let $s$ be the share that the ordinary merge ($k=1$) keeps. For changes that are small against the steps of a floating-point grid, even after they have been turned up,
 
 $$k=\frac1{\sqrt s},\qquad n_{\text{fair}}=\frac4{3\sqrt s}-1,\qquad n_{\text{coins}}=\frac1{(\ln2)^2s}-1 .$$
 
 *Why.* Next to zero, weights with half the step are half as frequent. Twice the volume moves twice as many weights, each twice as far. That makes four times the arrival, so $a(k)=k^2s$, and $a=1$ gives $k=1/\sqrt s$. From theorem 1, more arrival costs $dn=2(k-1)\,da$, so the stored energy $e=n+2a-1$ grows by $de=2k\,da$. With $a=k^2s$ this adds up to $e=\frac43k^3s$, and at $k=1/\sqrt s$ to $\frac43/\sqrt s$. The constant for coin flips belongs to normal weights and changes; real ones are a little worse. The full derivation, with its assumptions, will be in the paper. $\square$
 
 The number of bits, the size of the weights and the size of the change aren't in the formula. They only matter through $s$.
+
+*Known before:* that the surviving part grows with the square of the size of the change, for normal weights and one common threshold ([An et al., 2026](https://arxiv.org/abs/2605.04418)).
+
+*A check on other people's numbers.* For the ordinary merge, $e=\frac43s$. So the stored change is $\sqrt{e}$ times as long as the wanted one, and the cosine between the two is $s/\sqrt e=\frac34\sqrt e$. [Sandha et al., 2026](https://arxiv.org/abs/2611.32064) publish both for a model with 120 billion weights in bf16. Lengths of 0.340, 0.321 and 0.369 in three groups of matrices give cosines of 0.255, 0.241 and 0.277. They report 0.24 to 0.28. For their two groups in FP8 the formula gets one length right (0.080, published 0.078) and one wrong (0.085, published 0.124).
 
 ## Where the argument comes from
 
