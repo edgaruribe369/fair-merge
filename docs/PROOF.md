@@ -59,7 +59,7 @@ $$\sum_{ij}\big(d_{ij}-(a_i+b_j)L_{ij}\big)^2=\sum_{ij}d_{ij}^2-2\sum_ia_iR_i-2\
 
 and for fixed shares only the first term can change. $\square$
 
-The numbers are found by taking turns: halving for the columns, then for the rows, and again. On four real matrices, six turns brought every fifth of the rows and of the columns to 100%, as far as so few weights allow. The price was 6% to 12% more noise, and 45% more in the one matrix whose changes were the tiniest. Whether models like this better than the simple rule is being tested.
+The numbers are found by taking turns: halving for the columns, then for the rows, and again. We tried six turns on four real matrices. In two with ordinary gentle changes, every fifth of the rows and of the columns came to 100%, for 7% more noise. In two with extremely small changes the fifths came to 80% to 115%, because so few weights can move at all, for 12% and 45% more noise. Whether models like this better than the simple rule is being tested.
 
 ## Where the argument comes from
 

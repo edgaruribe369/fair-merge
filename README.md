@@ -4,6 +4,8 @@
 
 Gentle training (reward training, preference training, small learning rates) changes most weights by less than half a step of the bf16 format. An ordinary merge rounds each of these changes back to zero. We counted this in 60 public adapters made with reward or preference training: in an ordinary bf16 merge, 33 of them lose more than a tenth of their change, and 10 lose more than four fifths of it.
 
+**Not sure if this concerns you? [Test your adapter in the browser](https://edgaruribe369.github.io/weight-lab/check/).** It takes about 15 seconds and needs no login.
+
 Rounding by coin flip saves the change on average, but it shakes every weight. This tool does something else. **It turns the change up a little before rounding, with one factor per input column, just far enough that 100% of it arrives.** Among all ways to store the column on the 16-bit grid that let this much arrive, it's the one with the least noise. The [proof](docs/PROOF.md) is short and holds for any number format.
 
 ## Use it
@@ -43,7 +45,7 @@ def fair_merge(g, L, dtype):              # g: original weights, L: wanted chang
 
 Practice model (Qwen3-0.6B with a small reward-trained LoRA, 96 texts): the usual bf16 merge shows 38% of the training, the fair merge 100.5%. Its distance from the true fine-tune is 11 times smaller than with the usual merge.
 
-**The exam is still running: 6 of 18 models are done.** The marks were fixed before the first one was opened ([exam/MARKS.md](exam/MARKS.md)). This table grows, and misses will stay in it.
+**The exam is still running: 9 of 18 models are done.** The marks were fixed before the first one was opened ([exam/MARKS.md](exam/MARKS.md)). This table grows, and misses will stay in it.
 
 How to read it: the numbers in the middle are distances from the true fine-tune (KL divergence of the predictions, everything computed in 32 bits). 100 would be the untrained original, 0 the true fine-tune. Coin flips are the mean of three tries. This says nothing about how good the adapters are, only how well a merge keeps them.
 
@@ -57,8 +59,22 @@ How to read it: the numbers in the middle are distances from the true fine-tune 
 | uygarkurt | 0.099 | 21 | 3.9 | **1.2** | 0.11 | 0.07 | 57% | 104% |
 | usama10 | 0.098 | 7.9 | 1.7 | **0.67** | 0.05 | 0.05 | 74% | 102% |
 | NeelContractor | 0.115 | 11 | 4.5 | **2.0** | 0.17 | 0.16 | 70% | 95% |
+| mariklolik228 | 0.188 | 2.6 | 0.45 | **0.27** | 0.01 | 0.01 | 85% | 101% |
+| Santhosh-14146 | 0.209 | 7.5 | 24 | **11** | 0.36 | 0.34 | 85% | 97% |
+| ArmedHipster | 0.219 | 7.6 | 0.59 | **0.41** | 0.00 | 0.01 | 75% | 101% |
 
-(Hooshaai's training is so gentle that the original and the fine-tune are almost the same model. Those numbers are close to the limit of what we can measure.)
+(Hooshaai's training is so gentle that the original and the fine-tune are almost the same model. Those numbers are close to the limit of what we can measure.) On 1 of the 9 (Santhosh-14146) the ordinary bf16 merge ended closer to the true fine-tune than the fair one: more of the training shows with the fair merge, but its extra noise costs more than that is worth.
+
+### Why one factor per column?
+
+People have turned LoRAs up by hand for years, with one factor for the whole model. We computed that factor so that exactly 100% of the change arrives in the weights, and it overshoots badly. Distances from the true fine-tune as above, with the share of the training that shows in brackets, for two practice models:
+
+| adapter | usual merge | one factor for the model | one per matrix | **one per column** | best single factor, picked with hindsight |
+|---|---|---|---|---|---|
+| ryosuke-kawashima-career | 41 (38%) | 327 (271%) | 288 (259%) | **3.5 (101%)** | 9.6 (86%) |
+| phh | 0.38 (97%) | 3.9 (119%) | 3.0 (116%) | **0.22 (101%)** | 0.38 (97%) |
+
+The reason: big inputs tend to meet small weights, and small weights have the finest steps. So a common factor puts too much of the change exactly where the model feels it most. Measured on real inputs of the first model, the middle matrix feels 189% of the change with one factor per matrix, and 99.7% with one per column. An exam with twelve more models is set up ([exam/COLUMN_MARKS.md](exam/COLUMN_MARKS.md)).
 
 ## Do I need it?
 
@@ -77,9 +93,9 @@ Rule of thumb: if your changes are bigger than a whole step, an ordinary merge i
 
 ## What it can't do
 
-- **fp16 is a strong, simple rival.** Its steps are eight times finer than those of bf16, in a file of the same size. So far, an ordinary fp16 merge comes closer than a fair bf16 merge on 6 of 6 exam models, and a fair fp16 merge beats the ordinary one on 5 of 6. So use `--dtype fp16` if your model runs well in fp16. The fair merge is for when the file has to be bf16, or when you want the most out of fp16. And never convert an fp16 file to bf16 afterward, because that would round the small changes away after all.
+- **fp16 is a strong, simple rival.** Its steps are eight times finer than those of bf16, in a file of the same size. So far, an ordinary fp16 merge comes closer than a fair bf16 merge on 9 of 9 exam models, and a fair fp16 merge beats the ordinary one on 6 of 9. So use `--dtype fp16` if your model runs well in fp16. The fair merge is for when the file has to be bf16, or when you want the most out of fp16. And never convert an fp16 file to bf16 afterward, because that would round the small changes away after all.
 - **One merge, not thousands.** If you merge into the same file again and again, use random rounding or keep 32-bit weights.
-- **Quiet outputs get less.** The rule is right for every input column, not for every output row. In one real matrix (uygarkurt, a feed-forward matrix in the middle of the model), the fifth of the rows with the smallest changes got 68% of its share and the loudest fifth 120%. A version with factors for rows *and* columns gave every fifth 100%, with 7% more noise. It's being tested now ([docs/PROOF.md](docs/PROOF.md) has the math).
+- **Quiet outputs get less.** The rule is right for every input column, not for every output row. In one real matrix (uygarkurt, a feed-forward matrix in the middle of the model), the fifth of the rows with the smallest changes got 68% of its share and the loudest fifth 120%. A version with factors for rows *and* columns gave every fifth 100%, with 7% more noise. But on both practice models it ended farther from the true fine-tune than the simple rule, so we left it out ([docs/PROOF.md](docs/PROOF.md) has the math).
 - **Later shrinking.** Changes that sit in tiny weights can vanish when somebody makes a 4-bit file out of the merged model ([Yuan and Yuan, 2026](https://arxiv.org/abs/2611.38614)). We measure this in the exam and will report it here.
 - Plain LoRA only for now (no DoRA, no extra trained layers). Tested on small models so far (0.5 to 1.5 billion weights).
 
@@ -108,7 +124,7 @@ In the exam's program and results, the rule is called `loud`. What is called `fa
 
 ## Who made this
 
-Edgar Uribe, independent researcher. A paper is in the works. **Nobody outside has reviewed this yet**, so please try to break it, and open an issue when you do.
+Edgar Uribe, independent researcher. Part of [weight-lab](https://edgaruribe369.github.io/weight-lab/). A paper is in the works. **Nobody outside has reviewed this yet**, so please try to break it, and open an issue when you do.
 
 ## License
 
