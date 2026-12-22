@@ -1,3 +1,5 @@
+# Copyright 2026 Edgar Uribe
+# SPDX-License-Identifier: Apache-2.0
 """Rule 56: the fair merge ("turn it up, then round") in an exam. A small patch (LoRA) is merged into a model whose weights lie on the grid of a 16-bit format.
 Which way of rounding keeps the behavior of the true fine-tune (patch added in 32 bits)? Every model runs layer by layer, so big ones fit too.
 Usage: fair_exam.py check FILE.npz          (processor: same numbers as the torch version in fairmerge.py?)

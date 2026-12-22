@@ -1,3 +1,5 @@
+# Copyright 2026 Edgar Uribe
+# SPDX-License-Identifier: Apache-2.0
 """Which way of merging stays closest to the true fine-tune?
 
   python compare.py BASE ADAPTER [--texts FILE] [--n 16] [--length 192] [--device cpu]

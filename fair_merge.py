@@ -1,3 +1,5 @@
+# Copyright 2026 Edgar Uribe
+# SPDX-License-Identifier: Apache-2.0
 """Fair merge: bake a small change (a LoRA, or a whole fine-tune kept in 32 bits) into a 16-bit model without losing it.
 
 Why: a gentle fine-tune changes most weights by less than half a step of the 16-bit format. Ordinary merging rounds each of those changes

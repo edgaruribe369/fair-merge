@@ -43,7 +43,7 @@ def fair_merge(g, L, dtype):              # g: original weights, L: wanted chang
 
 Practice model (Qwen3-0.6B with a small reward-trained LoRA, 96 texts): the usual bf16 merge shows 38% of the training, the fair merge 100.5%. Its distance from the true fine-tune is 11 times smaller than with the usual merge.
 
-**The exam is still running: 4 of 18 models are done.** The marks were fixed before the first one was opened ([exam/MARKS.md](exam/MARKS.md)). This table grows, and misses will stay in it.
+**The exam is still running: 6 of 18 models are done.** The marks were fixed before the first one was opened ([exam/MARKS.md](exam/MARKS.md)). This table grows, and misses will stay in it.
 
 How to read it: the numbers in the middle are distances from the true fine-tune (KL divergence of the predictions, everything computed in 32 bits). 100 would be the untrained original, 0 the true fine-tune. Coin flips are the mean of three tries. This says nothing about how good the adapters are, only how well a merge keeps them.
 
@@ -55,6 +55,8 @@ How to read it: the numbers in the middle are distances from the true fine-tune 
 | kaiser0004 | 0.030 | 34 | 24 | **6.7** | 2.1 | 0.87 | 44% | 102% |
 | bimal2004 | 0.039 | 19 | 16 | **4.6** | 0.85 | 0.40 | 62% | 103% |
 | uygarkurt | 0.099 | 21 | 3.9 | **1.2** | 0.11 | 0.07 | 57% | 104% |
+| usama10 | 0.098 | 7.9 | 1.7 | **0.67** | 0.05 | 0.05 | 74% | 102% |
+| NeelContractor | 0.115 | 11 | 4.5 | **2.0** | 0.17 | 0.16 | 70% | 95% |
 
 (Hooshaai's training is so gentle that the original and the fine-tune are almost the same model. Those numbers are close to the limit of what we can measure.)
 
@@ -75,19 +77,22 @@ Rule of thumb: if your changes are bigger than a whole step, an ordinary merge i
 
 ## What it can't do
 
-- **fp16 is a strong, simple rival.** Its steps are eight times finer than those of bf16, in a file of the same size. So far, an ordinary fp16 merge comes closer than a fair bf16 merge on 4 of 4 exam models, and a fair fp16 merge beats the ordinary one on 4 of 4. So use `--dtype fp16` if your model runs well in fp16. The fair merge is for when the file has to be bf16, or when you want the most out of fp16. And never convert an fp16 file to bf16 afterward, because that would round the small changes away after all.
+- **fp16 is a strong, simple rival.** Its steps are eight times finer than those of bf16, in a file of the same size. So far, an ordinary fp16 merge comes closer than a fair bf16 merge on 6 of 6 exam models, and a fair fp16 merge beats the ordinary one on 5 of 6. So use `--dtype fp16` if your model runs well in fp16. The fair merge is for when the file has to be bf16, or when you want the most out of fp16. And never convert an fp16 file to bf16 afterward, because that would round the small changes away after all.
 - **One merge, not thousands.** If you merge into the same file again and again, use random rounding or keep 32-bit weights.
+- **Quiet outputs get less.** The rule is right for every input column, not for every output row. In one real matrix (uygarkurt, a feed-forward matrix in the middle of the model), the fifth of the rows with the smallest changes got 68% of its share and the loudest fifth 120%. A version with factors for rows *and* columns gave every fifth 100%, with 7% more noise. It's being tested now ([docs/PROOF.md](docs/PROOF.md) has the math).
 - **Later shrinking.** Changes that sit in tiny weights can vanish when somebody makes a 4-bit file out of the merged model ([Yuan and Yuan, 2026](https://arxiv.org/abs/2611.38614)). We measure this in the exam and will report it here.
 - Plain LoRA only for now (no DoRA, no extra trained layers). Tested on small models so far (0.5 to 1.5 billion weights).
 
 ## What was known before
 
+- **Turning a change up so that it survives rounding.** People who run 8-bit picture models have raised the strength of their LoRAs by eye since 2023 ([example](https://github.com/AUTOMATIC1111/stable-diffusion-webui/pull/14031)). [Sandha et al., 2026](https://arxiv.org/abs/2611.32064) measured that FP8 needs a factor of about 4 to move as far as bf16, and [Boer Abitante et al., 2026](https://arxiv.org/abs/2602.13151) turn a LoRA up so that unlearning survives 4-bit rounding. All of them use one factor for the whole model, found by trying. Here every input column gets its own, computed from the weights and the change.
+- The proof is a classic argument (a Lagrange multiplier, [Everett, 1963](https://doi.org/10.1287/opre.11.3.399)). Close relatives exist for images ([Bonnet et al., 2020](https://hal.science/hal-02553006v2)) and for vector search ([Gao et al., 2024](https://arxiv.org/abs/2409.09913)).
 - That bf16 swallows gentle training, and that rounding by coin flip brings it back on average: [Gao and Gao, 2026](https://arxiv.org/abs/2610.41073), and [Unsloth](https://github.com/unslothai/unsloth-zoo/pull/2578), which rounds this way when merging.
 - That coin flips have the least noise among all rules that are right on average for *every single number*: [White and Singal, 2026](https://arxiv.org/abs/2606.00289). Ours is right for every column instead. That's why it can be quieter.
 - A related puzzle for equal steps, with a fixed number of moves per output row, during training: DUET, [Kim and Yun, 2026](https://arxiv.org/abs/2612.18371).
 - That strong inputs tend to meet small weights: SINQ, [Müller et al., 2025](https://arxiv.org/abs/2509.22944). [Salmani et al., 2026](https://arxiv.org/abs/2610.13767) report the opposite for one model.
 
-So far we've found nobody who uses one factor per column and then ordinary rounding for a merge. If you know an earlier source, please open an issue, and we'll name it here.
+What we haven't found anywhere is one computed factor per column. If you know an earlier source, please open an issue, and we'll name it here.
 
 ## Files
 
@@ -105,4 +110,8 @@ In the exam's program and results, the rule is called `loud`. What is called `fa
 
 Edgar Uribe, independent researcher. A paper is in the works. **Nobody outside has reviewed this yet**, so please try to break it, and open an issue when you do.
 
-License: not decided yet. Until then, please ask before you reuse the code.
+## License
+
+Programs: [Apache License 2.0](LICENSE). Texts, figures, papers and result files: [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/).
+
+In short: use it, change it and build on it, also commercially. Just keep the name and a link to this page.

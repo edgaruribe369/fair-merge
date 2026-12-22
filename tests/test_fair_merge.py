@@ -1,4 +1,6 @@
-"""Small tests without any download. Run: python tests/test_fair_merge.py   (about ten seconds)"""
+# Copyright 2026 Edgar Uribe
+# SPDX-License-Identifier: Apache-2.0
+"""Small tests without any download. Run: python tests/test_fair_merge.py   (under a minute)"""
 import itertools, os, sys, torch
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "..")); from fair_merge import GRID, around, fair, merge
 

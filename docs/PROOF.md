@@ -47,6 +47,24 @@ where $N_j$ is the noise of column $j$. The rule makes every $N_j$ as small as p
 
 Our first two versions used one factor for the whole matrix. In a real model they let 171% and 175% of the behavior through, because strong inputs meet small weights, small weights have the finest steps, and so most of the turned-up change landed where the inputs are strongest. With one factor per column this can't happen.
 
+## Rows and columns
+
+The rule above is right for every column, but not for every row (an output of the layer). Rows with small changes get less than their share, rows with big ones more. The same argument repairs this. Give every row a number $a_i$ and every column a number $b_j$, and round $g_{ij}+(a_i+b_j)L_{ij}$.
+
+> For all numbers $a_i,b_j$, this matrix has the least noise among **all** matrices on the grid with the same shares in every row and in every column.
+
+*Proof.* As before. With the row shares $R_i=\sum_j d_{ij}L_{ij}$ and the column shares $C_j=\sum_i d_{ij}L_{ij}$,
+
+$$\sum_{ij}\big(d_{ij}-(a_i+b_j)L_{ij}\big)^2=\sum_{ij}d_{ij}^2-2\sum_ia_iR_i-2\sum_jb_jC_j+\sum_{ij}(a_i+b_j)^2L_{ij}^2 ,$$
+
+and for fixed shares only the first term can change. $\square$
+
+The numbers are found by taking turns: halving for the columns, then for the rows, and again. On four real matrices, six turns brought every fifth of the rows and of the columns to 100%, as far as so few weights allow. The price was 6% to 12% more noise, and 45% more in the one matrix whose changes were the tiniest. Whether models like this better than the simple rule is being tested.
+
+## Where the argument comes from
+
+It's a Lagrange multiplier, which works on any set, even on a grid ([Everett, 1963](https://doi.org/10.1287/opre.11.3.399)). We don't claim it as new mathematics. Close relatives: [Bonnet, Furon and Bas, 2020](https://hal.science/hal-02553006v2) find one multiplier by halving, so that a small change of an image survives rounding with the least distortion. [Gao et al., 2024](https://arxiv.org/abs/2409.09913) use that the grid vector with the best angle is the rounding of some rescaled vector.
+
 ## What the proof doesn't say
 
 - Real inputs are correlated. For them the theorem gives no guarantee. That's what the [exam](../exam/MARKS.md) is for.
