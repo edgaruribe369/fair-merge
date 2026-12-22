@@ -10,8 +10,9 @@ No data, no training, no random numbers, no settings.
 Usage:
   python fair_merge.py BASE ADAPTER OUT            BASE, ADAPTER: folders in Hugging Face format. OUT: new folder
   python fair_merge.py BASE FINETUNE32 OUT --full  FINETUNE32: the whole fine-tuned model saved in 32 bits
-  python fair_merge.py BASE ADAPTER OUT --as-adapter   OUT: a louder copy of the adapter instead of a model. Any tool that merges LoRAs the
-                         ordinary way turns it into the fair merge. It's made for this original and this format, and only for merging
+  python fair_merge.py BASE ADAPTER OUT --as-adapter   OUT: a louder copy of the adapter instead of a model. Any tool that merges LoRAs and
+                         rounds to the nearest number turns it into the fair merge. Not for tools that round by chance (Unsloth does,
+                         unless UNSLOTH_MERGE_ROUNDING=nearest). It's made for this original and this format, and only for merging
   --dtype bf16 | fp16    format of the output (default bf16). fp16 has steps 8 times finer. Take it if your model runs well in fp16,
                          and never convert that file to bf16 afterward, because this would round the change away after all
   --rule fair | nearest | random   nearest and random only for comparison
@@ -70,7 +71,7 @@ def louder_copy(folder, out, volume, dtype):
     T = {k: (t.float() * volume[weight_name(k)]).contiguous() if "lora_A" in k and weight_name(k) in volume else t for k, t in T.items()}
     save_file(T, f"{out}/adapter_model.safetensors", metadata={"format": "pt"}); shutil.copyfile(f"{folder}/adapter_config.json", f"{out}/adapter_config.json")
     open(f"{out}/README.md", "w").write(f"A louder copy of a LoRA, made by fair_merge.py. Merge it the ordinary way into the {dtype} original it was made for, in {dtype}. "
-                                        "The small changes then survive the rounding. Don't use it without merging or with another original: there it's too loud.\n")
+                                        "The small changes then survive the rounding. The merge tool has to round to the nearest number: Unsloth rounds by chance unless UNSLOTH_MERGE_ROUNDING=nearest is set. Don't use it there, without merging, or with another original. It would be too loud.\n")
 
 def full(folder):
     where = {k: f for f in sorted(glob.glob(f"{folder}/*.safetensors")) for k in safe_open(f, "pt").keys()}

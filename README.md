@@ -23,9 +23,11 @@ python fair_merge.py BASE ADAPTER OUT
 python fair_merge.py BASE ADAPTER OUT --as-adapter
 ```
 
-This writes no model, only a **louder copy** of the adapter: an ordinary LoRA file of the same size and rank, in which every input column is already turned up by its own factor. Any tool that merges LoRAs the ordinary way then produces the fair merge without knowing about it. We checked this with PEFT 0.20.0 on the practice model: `merge_and_unload()` gave the same bf16 file as this program, except for 35 numbers in a million. (With `safe_merge=True` it's 1,353 in a million, because PEFT then rounds the change itself first.)
+This writes no model, only a **louder copy** of the adapter: an ordinary LoRA file of the same size and rank, in which every input column is already turned up by its own factor. Any tool that merges LoRAs the ordinary way, rounding every weight to the nearest number, then produces the fair merge without knowing about it. We checked this with PEFT 0.20.0 on the practice model: `merge_and_unload()` gave the same bf16 file as this program, except for 35 numbers in a million. (With `safe_merge=True` it's 1,353 in a million, because PEFT then rounds the change itself first.)
 
 The louder copy is made for one original and one format, and only for merging. Used without merging, it's too loud.
+
+**Look up how your tool rounds.** Some tools round by coin flip. That already keeps the training on average, so a louder copy merged there comes out too strong. Unsloth has rounded this way for `merged_16bit` since [November 17, 2026](https://github.com/unslothai/unsloth-zoo/pull/2578): give it the original adapter, or set `UNSLOTH_MERGE_ROUNDING=nearest` for the louder copy. ComfyUI has done it for merges into FP8 since [August 2024](https://github.com/Comfy-Org/ComfyUI/commit/bb222ceddb232aafafa99cd4dec38b3719c29d7d).
 
 ### Check it
 
