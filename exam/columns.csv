@@ -1,0 +1,229 @@
+adapter,rule,"distance to the true fine-tune, in % of the size of the training",share of the training that shows,median share of the change that the middle matrix feels
+Hooshaai/Qwen2.5-0.5B-AsyncTensorRLHF,usual merge,90.514,0.0684,0.0038
+Hooshaai/Qwen2.5-0.5B-AsyncTensorRLHF,one factor for the model,1080.887,2.6153,0.2612
+Hooshaai/Qwen2.5-0.5B-AsyncTensorRLHF,one factor per matrix,893.555,2.6991,1.1869
+Hooshaai/Qwen2.5-0.5B-AsyncTensorRLHF,one factor per column,44.354,0.7842,0.9413
+Hooshaai/Qwen2.5-0.5B-AsyncTensorRLHF,factors for rows and columns,67.101,0.6711,0.9520
+Hooshaai/Qwen2.5-0.5B-AsyncTensorRLHF,"one factor by hand, x1.25",84.046,0.1111,
+Hooshaai/Qwen2.5-0.5B-AsyncTensorRLHF,"one factor by hand, x1.5",90.485,0.1245,
+Hooshaai/Qwen2.5-0.5B-AsyncTensorRLHF,"one factor by hand, x1.75",74.118,0.2175,
+Hooshaai/Qwen2.5-0.5B-AsyncTensorRLHF,"one factor by hand, x2",118.758,0.2500,
+Hooshaai/Qwen2.5-0.5B-AsyncTensorRLHF,"one factor by hand, x2.5",161.400,0.3152,
+Hooshaai/Qwen2.5-0.5B-AsyncTensorRLHF,"one factor by hand, x3",251.378,0.3883,
+Hooshaai/Qwen2.5-0.5B-AsyncTensorRLHF,"one factor by hand, x4",302.861,0.8336,
+Hooshaai/Qwen2.5-0.5B-AsyncTensorRLHF,"one factor by hand, x5",420.666,1.4754,
+Hooshaai/Qwen2.5-0.5B-AsyncTensorRLHF,"one factor by hand, x6",742.413,2.0819,
+Hooshaai/Qwen2.5-0.5B-AsyncTensorRLHF,"one factor by hand, x8",1585.202,3.0700,
+Hooshaai/Qwen2.5-0.5B-AsyncTensorRLHF,"one factor by hand, x12",4968.340,4.9652,
+Hooshaai/Qwen2.5-0.5B-AsyncTensorRLHF,"one factor by hand, x16",10008.942,7.7888,
+Hooshaai/Qwen2.5-0.5B-AsyncTensorRLHF,"one factor by hand, x24",23679.564,12.2208,
+Hooshaai/Qwen2.5-0.5B-AsyncTensorRLHF,"one factor by hand, x32",56572.688,21.1781,
+kaiser0004/qwen2.5-1.5b-day6-dpo-tutor-router,usual merge,33.996,0.4447,0.1966
+kaiser0004/qwen2.5-1.5b-day6-dpo-tutor-router,one factor for the model,166.736,2.1967,1.5210
+kaiser0004/qwen2.5-1.5b-day6-dpo-tutor-router,one factor per matrix,186.681,2.1812,1.3766
+kaiser0004/qwen2.5-1.5b-day6-dpo-tutor-router,one factor per column,6.669,1.0156,0.9941
+kaiser0004/qwen2.5-1.5b-day6-dpo-tutor-router,factors for rows and columns,6.203,0.9498,0.9872
+kaiser0004/qwen2.5-1.5b-day6-dpo-tutor-router,"one factor by hand, x1.25",20.168,0.6176,
+kaiser0004/qwen2.5-1.5b-day6-dpo-tutor-router,"one factor by hand, x1.5",11.966,0.8070,
+kaiser0004/qwen2.5-1.5b-day6-dpo-tutor-router,"one factor by hand, x1.75",11.465,1.0051,
+kaiser0004/qwen2.5-1.5b-day6-dpo-tutor-router,"one factor by hand, x2",19.645,1.2085,
+kaiser0004/qwen2.5-1.5b-day6-dpo-tutor-router,"one factor by hand, x2.5",56.966,1.6264,
+kaiser0004/qwen2.5-1.5b-day6-dpo-tutor-router,"one factor by hand, x3",142.600,2.0922,
+kaiser0004/qwen2.5-1.5b-day6-dpo-tutor-router,"one factor by hand, x4",467.544,3.0984,
+kaiser0004/qwen2.5-1.5b-day6-dpo-tutor-router,"one factor by hand, x5",1092.105,4.2350,
+kaiser0004/qwen2.5-1.5b-day6-dpo-tutor-router,"one factor by hand, x6",1903.389,5.2861,
+kaiser0004/qwen2.5-1.5b-day6-dpo-tutor-router,"one factor by hand, x8",4400.778,7.5073,
+kaiser0004/qwen2.5-1.5b-day6-dpo-tutor-router,"one factor by hand, x12",13186.717,12.0293,
+kaiser0004/qwen2.5-1.5b-day6-dpo-tutor-router,"one factor by hand, x16",26839.599,16.4579,
+kaiser0004/qwen2.5-1.5b-day6-dpo-tutor-router,"one factor by hand, x24",69525.207,25.0375,
+kaiser0004/qwen2.5-1.5b-day6-dpo-tutor-router,"one factor by hand, x32",128637.385,32.5205,
+bimal2004/sql-grpo-1.5b,usual merge,18.735,0.6188,0.2894
+bimal2004/sql-grpo-1.5b,one factor for the model,155.237,2.1774,1.5598
+bimal2004/sql-grpo-1.5b,one factor per matrix,178.679,2.2339,1.4842
+bimal2004/sql-grpo-1.5b,one factor per column,4.639,1.0327,0.9994
+bimal2004/sql-grpo-1.5b,factors for rows and columns,6.716,0.9206,0.9871
+bimal2004/sql-grpo-1.5b,"one factor by hand, x1.25",9.766,0.8148,
+bimal2004/sql-grpo-1.5b,"one factor by hand, x1.5",7.635,1.0444,
+bimal2004/sql-grpo-1.5b,"one factor by hand, x1.75",16.834,1.2828,
+bimal2004/sql-grpo-1.5b,"one factor by hand, x2",37.530,1.5144,
+bimal2004/sql-grpo-1.5b,"one factor by hand, x2.5",118.974,2.0200,
+bimal2004/sql-grpo-1.5b,"one factor by hand, x3",252.080,2.5392,
+bimal2004/sql-grpo-1.5b,"one factor by hand, x4",680.686,3.5914,
+bimal2004/sql-grpo-1.5b,"one factor by hand, x5",1385.038,4.7198,
+bimal2004/sql-grpo-1.5b,"one factor by hand, x6",2316.917,5.8363,
+bimal2004/sql-grpo-1.5b,"one factor by hand, x8",5101.834,8.2448,
+bimal2004/sql-grpo-1.5b,"one factor by hand, x12",14704.698,13.3098,
+bimal2004/sql-grpo-1.5b,"one factor by hand, x16",29714.182,18.2603,
+bimal2004/sql-grpo-1.5b,"one factor by hand, x24",85869.005,28.3871,
+bimal2004/sql-grpo-1.5b,"one factor by hand, x32",177486.292,38.3205,
+uygarkurt/Qwen2.5-0.5B-Instruct-xlam-mixed-grpo660-lora,usual merge,20.789,0.5690,0.5180
+uygarkurt/Qwen2.5-0.5B-Instruct-xlam-mixed-grpo660-lora,one factor for the model,10.753,1.2789,1.1979
+uygarkurt/Qwen2.5-0.5B-Instruct-xlam-mixed-grpo660-lora,one factor per matrix,10.890,1.2468,1.1284
+uygarkurt/Qwen2.5-0.5B-Instruct-xlam-mixed-grpo660-lora,one factor per column,1.236,1.0442,1.0004
+uygarkurt/Qwen2.5-0.5B-Instruct-xlam-mixed-grpo660-lora,factors for rows and columns,1.182,0.9890,0.9946
+uygarkurt/Qwen2.5-0.5B-Instruct-xlam-mixed-grpo660-lora,"one factor by hand, x1.25",7.507,0.7875,
+uygarkurt/Qwen2.5-0.5B-Instruct-xlam-mixed-grpo660-lora,"one factor by hand, x1.5",3.575,1.0426,
+uygarkurt/Qwen2.5-0.5B-Instruct-xlam-mixed-grpo660-lora,"one factor by hand, x1.75",13.171,1.3200,
+uygarkurt/Qwen2.5-0.5B-Instruct-xlam-mixed-grpo660-lora,"one factor by hand, x2",37.052,1.5956,
+uygarkurt/Qwen2.5-0.5B-Instruct-xlam-mixed-grpo660-lora,"one factor by hand, x2.5",131.776,2.1604,
+uygarkurt/Qwen2.5-0.5B-Instruct-xlam-mixed-grpo660-lora,"one factor by hand, x3",283.194,2.7060,
+uygarkurt/Qwen2.5-0.5B-Instruct-xlam-mixed-grpo660-lora,"one factor by hand, x4",745.804,3.7409,
+uygarkurt/Qwen2.5-0.5B-Instruct-xlam-mixed-grpo660-lora,"one factor by hand, x5",1264.816,4.4124,
+uygarkurt/Qwen2.5-0.5B-Instruct-xlam-mixed-grpo660-lora,"one factor by hand, x6",1910.431,4.9376,
+uygarkurt/Qwen2.5-0.5B-Instruct-xlam-mixed-grpo660-lora,"one factor by hand, x8",3801.489,5.5238,
+uygarkurt/Qwen2.5-0.5B-Instruct-xlam-mixed-grpo660-lora,"one factor by hand, x12",9483.658,6.0169,
+uygarkurt/Qwen2.5-0.5B-Instruct-xlam-mixed-grpo660-lora,"one factor by hand, x16",14112.974,6.6883,
+uygarkurt/Qwen2.5-0.5B-Instruct-xlam-mixed-grpo660-lora,"one factor by hand, x24",24071.692,8.9314,
+uygarkurt/Qwen2.5-0.5B-Instruct-xlam-mixed-grpo660-lora,"one factor by hand, x32",40050.758,11.0907,
+usama10/grpo-tax-qwen-1.5b,usual merge,7.916,0.7450,0.5515
+usama10/grpo-tax-qwen-1.5b,one factor for the model,30.167,1.5102,1.2884
+usama10/grpo-tax-qwen-1.5b,one factor per matrix,22.841,1.4489,1.2535
+usama10/grpo-tax-qwen-1.5b,one factor per column,0.674,1.0182,0.9998
+usama10/grpo-tax-qwen-1.5b,factors for rows and columns,1.282,0.9385,0.9877
+usama10/grpo-tax-qwen-1.5b,"one factor by hand, x1.25",1.809,0.9930,
+usama10/grpo-tax-qwen-1.5b,"one factor by hand, x1.5",8.226,1.2499,
+usama10/grpo-tax-qwen-1.5b,"one factor by hand, x1.75",31.709,1.5237,
+usama10/grpo-tax-qwen-1.5b,"one factor by hand, x2",73.555,1.7939,
+usama10/grpo-tax-qwen-1.5b,"one factor by hand, x2.5",245.040,2.3587,
+usama10/grpo-tax-qwen-1.5b,"one factor by hand, x3",542.599,2.9277,
+usama10/grpo-tax-qwen-1.5b,"one factor by hand, x4",1399.531,4.0762,
+usama10/grpo-tax-qwen-1.5b,"one factor by hand, x5",2507.029,5.0849,
+usama10/grpo-tax-qwen-1.5b,"one factor by hand, x6",3884.435,5.9106,
+usama10/grpo-tax-qwen-1.5b,"one factor by hand, x8",7431.026,7.2424,
+usama10/grpo-tax-qwen-1.5b,"one factor by hand, x12",15688.070,9.1282,
+usama10/grpo-tax-qwen-1.5b,"one factor by hand, x16",23849.073,9.3646,
+usama10/grpo-tax-qwen-1.5b,"one factor by hand, x24",44736.592,10.0697,
+usama10/grpo-tax-qwen-1.5b,"one factor by hand, x32",72051.751,10.3660,
+NeelContractor/grpo-qwen2.5-0.5b-gsm8k,usual merge,11.289,0.6960,0.5659
+NeelContractor/grpo-qwen2.5-0.5b-gsm8k,one factor for the model,14.375,1.3318,1.2082
+NeelContractor/grpo-qwen2.5-0.5b-gsm8k,one factor per matrix,15.893,1.3037,1.1394
+NeelContractor/grpo-qwen2.5-0.5b-gsm8k,one factor per column,2.027,0.9515,1.0011
+NeelContractor/grpo-qwen2.5-0.5b-gsm8k,factors for rows and columns,2.265,0.9540,0.9949
+NeelContractor/grpo-qwen2.5-0.5b-gsm8k,"one factor by hand, x1.25",3.220,0.9294,
+NeelContractor/grpo-qwen2.5-0.5b-gsm8k,"one factor by hand, x1.5",6.503,1.1775,
+NeelContractor/grpo-qwen2.5-0.5b-gsm8k,"one factor by hand, x1.75",24.189,1.4623,
+NeelContractor/grpo-qwen2.5-0.5b-gsm8k,"one factor by hand, x2",54.777,1.7338,
+NeelContractor/grpo-qwen2.5-0.5b-gsm8k,"one factor by hand, x2.5",171.612,2.3476,
+NeelContractor/grpo-qwen2.5-0.5b-gsm8k,"one factor by hand, x3",382.711,3.0490,
+NeelContractor/grpo-qwen2.5-0.5b-gsm8k,"one factor by hand, x4",1034.452,4.4829,
+NeelContractor/grpo-qwen2.5-0.5b-gsm8k,"one factor by hand, x5",1952.240,5.8931,
+NeelContractor/grpo-qwen2.5-0.5b-gsm8k,"one factor by hand, x6",3266.078,7.4524,
+NeelContractor/grpo-qwen2.5-0.5b-gsm8k,"one factor by hand, x8",7438.357,10.3846,
+NeelContractor/grpo-qwen2.5-0.5b-gsm8k,"one factor by hand, x12",21143.315,15.5912,
+NeelContractor/grpo-qwen2.5-0.5b-gsm8k,"one factor by hand, x16",36228.666,18.9645,
+NeelContractor/grpo-qwen2.5-0.5b-gsm8k,"one factor by hand, x24",58316.793,21.9215,
+NeelContractor/grpo-qwen2.5-0.5b-gsm8k,"one factor by hand, x32",91578.084,22.9283,
+mariklolik228/grpo-baseline-qwen2.5-1.5b-lora,usual merge,2.554,0.8542,0.8213
+mariklolik228/grpo-baseline-qwen2.5-1.5b-lora,one factor for the model,10.425,1.3273,1.2416
+mariklolik228/grpo-baseline-qwen2.5-1.5b-lora,one factor per matrix,12.729,1.3602,1.2103
+mariklolik228/grpo-baseline-qwen2.5-1.5b-lora,one factor per column,0.272,1.0113,1.0004
+mariklolik228/grpo-baseline-qwen2.5-1.5b-lora,factors for rows and columns,0.588,0.9727,0.9853
+mariklolik228/grpo-baseline-qwen2.5-1.5b-lora,"one factor by hand, x1.25",2.505,1.1453,
+mariklolik228/grpo-baseline-qwen2.5-1.5b-lora,"one factor by hand, x1.5",20.238,1.4569,
+mariklolik228/grpo-baseline-qwen2.5-1.5b-lora,"one factor by hand, x1.75",63.211,1.7793,
+mariklolik228/grpo-baseline-qwen2.5-1.5b-lora,"one factor by hand, x2",141.664,2.1218,
+mariklolik228/grpo-baseline-qwen2.5-1.5b-lora,"one factor by hand, x2.5",407.227,2.8856,
+mariklolik228/grpo-baseline-qwen2.5-1.5b-lora,"one factor by hand, x3",796.259,3.6679,
+mariklolik228/grpo-baseline-qwen2.5-1.5b-lora,"one factor by hand, x4",2027.546,5.2446,
+mariklolik228/grpo-baseline-qwen2.5-1.5b-lora,"one factor by hand, x5",3823.245,6.7344,
+mariklolik228/grpo-baseline-qwen2.5-1.5b-lora,"one factor by hand, x6",6118.982,7.9298,
+mariklolik228/grpo-baseline-qwen2.5-1.5b-lora,"one factor by hand, x8",11995.872,9.3957,
+mariklolik228/grpo-baseline-qwen2.5-1.5b-lora,"one factor by hand, x12",28036.928,9.3455,
+mariklolik228/grpo-baseline-qwen2.5-1.5b-lora,"one factor by hand, x16",48538.503,7.1793,
+mariklolik228/grpo-baseline-qwen2.5-1.5b-lora,"one factor by hand, x24",100108.110,3.7526,
+mariklolik228/grpo-baseline-qwen2.5-1.5b-lora,"one factor by hand, x32",139918.238,2.4177,
+Santhosh-14146/coalition-market-qwen2.5-grpo,usual merge,7.511,0.8531,0.7612
+Santhosh-14146/coalition-market-qwen2.5-grpo,one factor for the model,10.349,1.1592,1.1396
+Santhosh-14146/coalition-market-qwen2.5-grpo,one factor per matrix,11.109,1.0829,1.0861
+Santhosh-14146/coalition-market-qwen2.5-grpo,one factor per column,11.387,0.9705,1.0000
+Santhosh-14146/coalition-market-qwen2.5-grpo,factors for rows and columns,8.710,0.9588,0.9982
+Santhosh-14146/coalition-market-qwen2.5-grpo,"one factor by hand, x1.25",9.375,1.0203,
+Santhosh-14146/coalition-market-qwen2.5-grpo,"one factor by hand, x1.5",19.513,1.2893,
+Santhosh-14146/coalition-market-qwen2.5-grpo,"one factor by hand, x1.75",41.446,1.5418,
+Santhosh-14146/coalition-market-qwen2.5-grpo,"one factor by hand, x2",84.216,1.8135,
+Santhosh-14146/coalition-market-qwen2.5-grpo,"one factor by hand, x2.5",195.247,2.3299,
+Santhosh-14146/coalition-market-qwen2.5-grpo,"one factor by hand, x3",356.483,2.7939,
+Santhosh-14146/coalition-market-qwen2.5-grpo,"one factor by hand, x4",840.911,3.7395,
+Santhosh-14146/coalition-market-qwen2.5-grpo,"one factor by hand, x5",1505.196,4.6965,
+Santhosh-14146/coalition-market-qwen2.5-grpo,"one factor by hand, x6",2401.196,5.5721,
+Santhosh-14146/coalition-market-qwen2.5-grpo,"one factor by hand, x8",4649.642,7.0879,
+Santhosh-14146/coalition-market-qwen2.5-grpo,"one factor by hand, x12",12509.967,9.8206,
+Santhosh-14146/coalition-market-qwen2.5-grpo,"one factor by hand, x16",24823.182,12.2775,
+Santhosh-14146/coalition-market-qwen2.5-grpo,"one factor by hand, x24",59977.385,16.2064,
+Santhosh-14146/coalition-market-qwen2.5-grpo,"one factor by hand, x32",109466.492,18.5761,
+ArmedHipster/qwen2.5-0.5b-grpo-gsm8k,usual merge,7.559,0.7477,0.7877
+ArmedHipster/qwen2.5-0.5b-grpo-gsm8k,one factor for the model,2.415,1.1303,1.1143
+ArmedHipster/qwen2.5-0.5b-grpo-gsm8k,one factor per matrix,2.440,1.1206,1.0830
+ArmedHipster/qwen2.5-0.5b-grpo-gsm8k,one factor per column,0.410,1.0087,1.0002
+ArmedHipster/qwen2.5-0.5b-grpo-gsm8k,factors for rows and columns,0.514,0.9973,0.9931
+ArmedHipster/qwen2.5-0.5b-grpo-gsm8k,"one factor by hand, x1.25",1.187,1.0685,
+ArmedHipster/qwen2.5-0.5b-grpo-gsm8k,"one factor by hand, x1.5",18.862,1.3905,
+ArmedHipster/qwen2.5-0.5b-grpo-gsm8k,"one factor by hand, x1.75",79.559,1.7072,
+ArmedHipster/qwen2.5-0.5b-grpo-gsm8k,"one factor by hand, x2",175.538,1.9761,
+ArmedHipster/qwen2.5-0.5b-grpo-gsm8k,"one factor by hand, x2.5",396.645,2.3168,
+ArmedHipster/qwen2.5-0.5b-grpo-gsm8k,"one factor by hand, x3",596.055,2.4606,
+ArmedHipster/qwen2.5-0.5b-grpo-gsm8k,"one factor by hand, x4",876.594,2.5335,
+ArmedHipster/qwen2.5-0.5b-grpo-gsm8k,"one factor by hand, x5",1287.302,2.4112,
+ArmedHipster/qwen2.5-0.5b-grpo-gsm8k,"one factor by hand, x6",1852.489,2.2688,
+ArmedHipster/qwen2.5-0.5b-grpo-gsm8k,"one factor by hand, x8",3533.003,2.2113,
+ArmedHipster/qwen2.5-0.5b-grpo-gsm8k,"one factor by hand, x12",9570.950,2.0358,
+ArmedHipster/qwen2.5-0.5b-grpo-gsm8k,"one factor by hand, x16",18263.449,2.1908,
+ArmedHipster/qwen2.5-0.5b-grpo-gsm8k,"one factor by hand, x24",29387.107,2.5035,
+ArmedHipster/qwen2.5-0.5b-grpo-gsm8k,"one factor by hand, x32",32933.929,2.6988,
+khadija123it/qwen-dpo-beta-02,usual merge,3.574,0.8329,0.7668
+khadija123it/qwen-dpo-beta-02,one factor for the model,3.143,1.1397,1.0889
+khadija123it/qwen-dpo-beta-02,one factor per matrix,1.515,1.0810,1.0704
+khadija123it/qwen-dpo-beta-02,one factor per column,0.709,0.9813,1.0007
+khadija123it/qwen-dpo-beta-02,factors for rows and columns,0.696,0.9786,0.9983
+khadija123it/qwen-dpo-beta-02,"one factor by hand, x1.25",1.947,1.0966,
+khadija123it/qwen-dpo-beta-02,"one factor by hand, x1.5",14.009,1.3398,
+khadija123it/qwen-dpo-beta-02,"one factor by hand, x1.75",37.133,1.5755,
+khadija123it/qwen-dpo-beta-02,"one factor by hand, x2",71.696,1.8023,
+khadija123it/qwen-dpo-beta-02,"one factor by hand, x2.5",177.361,2.2219,
+khadija123it/qwen-dpo-beta-02,"one factor by hand, x3",315.142,2.5925,
+khadija123it/qwen-dpo-beta-02,"one factor by hand, x4",739.260,3.2306,
+khadija123it/qwen-dpo-beta-02,"one factor by hand, x5",1296.147,3.7522,
+khadija123it/qwen-dpo-beta-02,"one factor by hand, x6",1942.082,4.1849,
+khadija123it/qwen-dpo-beta-02,"one factor by hand, x8",3415.035,4.9408,
+khadija123it/qwen-dpo-beta-02,"one factor by hand, x12",6360.150,5.8806,
+khadija123it/qwen-dpo-beta-02,"one factor by hand, x16",9483.882,6.1900,
+khadija123it/qwen-dpo-beta-02,"one factor by hand, x24",16447.413,7.2010,
+khadija123it/qwen-dpo-beta-02,"one factor by hand, x32",26550.970,7.8810,
+mario-rc/emotional-rlaif-ppo-llama-3.2-1b-instruct,usual merge,1.476,0.9225,0.8344
+mario-rc/emotional-rlaif-ppo-llama-3.2-1b-instruct,one factor for the model,1.609,1.0816,1.0144
+mario-rc/emotional-rlaif-ppo-llama-3.2-1b-instruct,one factor per matrix,2.069,1.1018,1.0210
+mario-rc/emotional-rlaif-ppo-llama-3.2-1b-instruct,one factor per column,0.766,1.0041,0.9984
+mario-rc/emotional-rlaif-ppo-llama-3.2-1b-instruct,factors for rows and columns,0.776,0.9850,0.9965
+mario-rc/emotional-rlaif-ppo-llama-3.2-1b-instruct,"one factor by hand, x1.25",3.860,1.1713,
+mario-rc/emotional-rlaif-ppo-llama-3.2-1b-instruct,"one factor by hand, x1.5",18.727,1.4128,
+mario-rc/emotional-rlaif-ppo-llama-3.2-1b-instruct,"one factor by hand, x1.75",45.006,1.6436,
+mario-rc/emotional-rlaif-ppo-llama-3.2-1b-instruct,"one factor by hand, x2",82.331,1.8656,
+mario-rc/emotional-rlaif-ppo-llama-3.2-1b-instruct,"one factor by hand, x2.5",191.992,2.3133,
+mario-rc/emotional-rlaif-ppo-llama-3.2-1b-instruct,"one factor by hand, x3",335.975,2.7113,
+mario-rc/emotional-rlaif-ppo-llama-3.2-1b-instruct,"one factor by hand, x4",733.448,3.4509,
+mario-rc/emotional-rlaif-ppo-llama-3.2-1b-instruct,"one factor by hand, x5",1256.051,4.0855,
+mario-rc/emotional-rlaif-ppo-llama-3.2-1b-instruct,"one factor by hand, x6",1911.585,4.6429,
+mario-rc/emotional-rlaif-ppo-llama-3.2-1b-instruct,"one factor by hand, x8",3517.395,5.5222,
+mario-rc/emotional-rlaif-ppo-llama-3.2-1b-instruct,"one factor by hand, x12",7639.137,6.8179,
+mario-rc/emotional-rlaif-ppo-llama-3.2-1b-instruct,"one factor by hand, x16",13160.923,7.8423,
+mario-rc/emotional-rlaif-ppo-llama-3.2-1b-instruct,"one factor by hand, x24",30000.096,9.3470,
+mario-rc/emotional-rlaif-ppo-llama-3.2-1b-instruct,"one factor by hand, x32",56029.298,10.4068,
+tenediosI/qwen2.5-1.5b-sycophancy-dpo-lora,usual merge,0.907,0.9592,0.9437
+tenediosI/qwen2.5-1.5b-sycophancy-dpo-lora,one factor for the model,1.535,1.0709,1.0586
+tenediosI/qwen2.5-1.5b-sycophancy-dpo-lora,one factor per matrix,3.963,1.1158,1.0442
+tenediosI/qwen2.5-1.5b-sycophancy-dpo-lora,one factor per column,0.761,0.9975,1.0000
+tenediosI/qwen2.5-1.5b-sycophancy-dpo-lora,factors for rows and columns,0.920,0.9798,0.9963
+tenediosI/qwen2.5-1.5b-sycophancy-dpo-lora,"one factor by hand, x1.25",6.441,1.2283,
+tenediosI/qwen2.5-1.5b-sycophancy-dpo-lora,"one factor by hand, x1.5",29.177,1.5036,
+tenediosI/qwen2.5-1.5b-sycophancy-dpo-lora,"one factor by hand, x1.75",71.820,1.7637,
+tenediosI/qwen2.5-1.5b-sycophancy-dpo-lora,"one factor by hand, x2",143.165,2.0189,
+tenediosI/qwen2.5-1.5b-sycophancy-dpo-lora,"one factor by hand, x2.5",413.244,2.5341,
+tenediosI/qwen2.5-1.5b-sycophancy-dpo-lora,"one factor by hand, x3",757.581,3.0167,
+tenediosI/qwen2.5-1.5b-sycophancy-dpo-lora,"one factor by hand, x4",1782.671,3.9533,
+tenediosI/qwen2.5-1.5b-sycophancy-dpo-lora,"one factor by hand, x5",3274.509,4.8507,
+tenediosI/qwen2.5-1.5b-sycophancy-dpo-lora,"one factor by hand, x6",5057.388,5.6316,
+tenediosI/qwen2.5-1.5b-sycophancy-dpo-lora,"one factor by hand, x8",10139.608,6.7903,
+tenediosI/qwen2.5-1.5b-sycophancy-dpo-lora,"one factor by hand, x12",30491.859,8.5743,
+tenediosI/qwen2.5-1.5b-sycophancy-dpo-lora,"one factor by hand, x16",59519.818,7.9962,
+tenediosI/qwen2.5-1.5b-sycophancy-dpo-lora,"one factor by hand, x24",146698.487,4.8343,
+tenediosI/qwen2.5-1.5b-sycophancy-dpo-lora,"one factor by hand, x32",240198.150,1.8738,

@@ -6,7 +6,7 @@ Gentle training (reward training, preference training, small learning rates) cha
 
 **Not sure if this concerns you? [Test your adapter in the browser](https://edgaruribe369.github.io/weight-lab/check/).** It takes about 15 seconds and needs no login.
 
-Rounding by coin flip saves the change on average, but it shakes every weight. This tool does something else. **It turns the change up a little before rounding, with one factor per input column, just far enough that 100% of it arrives.** Among all ways to store the column on the 16-bit grid that let this much arrive, it's the one with the least noise. The [proof](docs/PROOF.md) is short and holds for any number format. The whole story, with everything that failed, is in the [paper](paper/Turn-It-Up-Then-Round.pdf).
+Rounding by coin flip saves the change on average, but it shakes every weight. This tool does something else. **It turns the change up a little before rounding, with one factor per input column, just far enough that 100% of it arrives.** Among all ways to store the column on the 16-bit grid that let this much arrive, it's the one with the least noise. The [proof](docs/PROOF.md) is short and holds for any number format.
 
 ## Use it
 
@@ -124,7 +124,12 @@ People have turned LoRAs up by hand for years, with one factor for the whole mod
 | ryosuke-kawashima-career | 41 (38%) | 327 (271%) | 288 (259%) | **3.5 (101%)** | 9.6 (86%) |
 | phh | 0.38 (97%) | 3.9 (119%) | 3.0 (116%) | **0.22 (101%)** | 0.38 (97%) |
 
-The reason: big inputs tend to meet small weights, and small weights have the finest steps. So a common factor puts too much of the change exactly where the model feels it most. Measured on real inputs of the first model, the middle matrix feels 189% of the change with one factor per matrix, and 99.7% with one per column. An exam with twelve more models is set up ([exam/COLUMN_MARKS.md](exam/COLUMN_MARKS.md)).
+The reason: big inputs tend to meet small weights, and small weights have the finest steps. So a common factor puts too much of the change exactly where the model feels it most. Measured on real inputs of the first model, the middle matrix feels 189% of the change with one factor per matrix, and 99.7% with one per column. We then tested it on twelve other models, with four marks written down beforehand ([exam/COLUMN_MARKS.md](exam/COLUMN_MARKS.md), numbers in [exam/columns.csv](exam/columns.csv)). **Three were met and one was missed:**
+
+- One factor per column ended at most half as far from the true fine-tune as one factor per matrix in 11 of 12 models, and at most half as far as one factor for the whole model in 11 of 12 (we had asked for 10).
+- It was at least a tenth closer than the best single factor picked with hindsight in 11 of 12 (asked: 8). The exception, both times, is Santhosh-14146, where the ordinary merge did best.
+- Extra factors for the rows hardly help: in 11 of 12 models they don't bring another tenth (asked: 9).
+- **Missed: our reason.** We had written that one factor per matrix makes the middle matrix feel more than 110% of the change in at least 10 of 12 models. It was 7. So the column matters, but the reason above explains only a part of it.
 
 ## Do I need it? One number tells you
 
@@ -171,7 +176,6 @@ What we haven't found anywhere is one computed factor per column, or a louder co
 |---|---|
 | `fair_merge.py` | the tool |
 | `compare.py` | how close does each way of merging come on your model? |
-| `paper/Turn-It-Up-Then-Round.pdf` | the paper (draft): theorems, the law, both exams, what failed |
 | `docs/PROOF.md` | the theorems and the law of the one number |
 | `tests/test_fair_merge.py` | tests without a download, one of them tries out all choices for small columns |
 | `exam/` | the marks we set beforehand, the 18 adapters, the program (a copy for reading, it needs other files of our lab), the results. The same for Qwen4 in `exam/qwen4/` |
@@ -180,7 +184,7 @@ In the exam's program and results, the rule is called `loud`. What is called `fa
 
 ## Who made this
 
-Edgar Uribe, independent researcher. Part of [weight-lab](https://edgaruribe369.github.io/weight-lab/). The paper is a draft. **Nobody outside has reviewed this yet**, so please try to break it, and open an issue when you do.
+Edgar Uribe, independent researcher. Part of [weight-lab](https://edgaruribe369.github.io/weight-lab/). The [paper](paper/Turn-It-Up-Then-Round.pdf) is a working draft. **Nobody outside has reviewed this yet**, so please try to break it, and open an issue when you do.
 
 ## License
 
