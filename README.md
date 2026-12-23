@@ -6,7 +6,7 @@ Gentle training (reward training, preference training, small learning rates) cha
 
 **Not sure if this concerns you? [Test your adapter in the browser](https://edgaruribe369.github.io/weight-lab/check/).** It takes about 15 seconds and needs no login.
 
-Rounding by coin flip saves the change on average, but it shakes every weight. This tool does something else. **It turns the change up a little before rounding, with one factor per input column, just far enough that 100% of it arrives.** Among all ways to store the column on the 16-bit grid that let this much arrive, it's the one with the least noise. The [proof](docs/PROOF.md) is short and holds for any number format.
+Rounding by coin flip saves the change on average, but it shakes every weight. This tool does something else. **It turns the change up a little before rounding, with one factor per input column, just far enough that 100% of it arrives.** Among all ways to store the column on the 16-bit grid that let this much arrive, it's the one with the least noise. The [proof](docs/PROOF.md) is short and holds for any number format. The whole story, with everything that failed, is in the [paper](paper/Turn-It-Up-Then-Round.pdf).
 
 ## Use it
 
@@ -171,6 +171,7 @@ What we haven't found anywhere is one computed factor per column, or a louder co
 |---|---|
 | `fair_merge.py` | the tool |
 | `compare.py` | how close does each way of merging come on your model? |
+| `paper/Turn-It-Up-Then-Round.pdf` | the paper (draft): theorems, the law, both exams, what failed |
 | `docs/PROOF.md` | the theorems and the law of the one number |
 | `tests/test_fair_merge.py` | tests without a download, one of them tries out all choices for small columns |
 | `exam/` | the marks we set beforehand, the 18 adapters, the program (a copy for reading, it needs other files of our lab), the results. The same for Qwen4 in `exam/qwen4/` |
@@ -179,7 +180,7 @@ In the exam's program and results, the rule is called `loud`. What is called `fa
 
 ## Who made this
 
-Edgar Uribe, independent researcher. Part of [weight-lab](https://edgaruribe369.github.io/weight-lab/). A paper is in the works. **Nobody outside has reviewed this yet**, so please try to break it, and open an issue when you do.
+Edgar Uribe, independent researcher. Part of [weight-lab](https://edgaruribe369.github.io/weight-lab/). The paper is a draft. **Nobody outside has reviewed this yet**, so please try to break it, and open an issue when you do.
 
 ## License
 
